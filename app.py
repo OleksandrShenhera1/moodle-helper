@@ -20,13 +20,13 @@ def check():
         if q['type'] == 'matching':
             prompt = f"""
 Ти отримуєш matching завдання де треба зіставити визначення з правильним словом.
-Головне питання: {q['question']}
+Головне питання: {q.get('question')}
 
 Definitions (визначення які треба зіставити):
-{json.dumps(q['definitions'], ensure_ascii=False, indent=2)}
+{json.dumps(q.get('definitions', []), ensure_ascii=False, indent=2)}
 
 Options (варіанти слів для вибору):
-{json.dumps(q['options'], ensure_ascii=False, indent=2)}
+{json.dumps(q.get('options', []), ensure_ascii=False, indent=2)}
 
 Для кожного definition знайди правильний option.
 Поверни ТІЛЬКИ JSON без жодного тексту, пояснень чи markdown:
@@ -35,38 +35,49 @@ Options (варіанти слів для вибору):
         elif q['type'] == 'multiple':
             prompt = f"""
 Питання тесту з кількома правильними відповідями.
-Питання: {q['question']}
+Питання: {q.get('question')}
 
 Варіанти відповідей:
-{json.dumps(q['answers'], ensure_ascii=False, indent=2)}
+{json.dumps(q.get('answers', []), ensure_ascii=False, indent=2)}
 
 Поверни ТІЛЬКИ JSON без жодного тексту, пояснень чи markdown:
 {{"correct_indexes": [0, 2]}}
 """
-        else:
+        elif q['type'] == 'shortanswer':
+            prompt = f"""
+Питання тесту, де немає готових варіантів відповідей, і треба самостійно вписати число, формулу або коротку фразу.
+Питання: {q.get('question')}
+
+Поверни ТІЛЬКИ JSON без жодного тексту, пояснень чи markdown. В поле text_answer запиши правильну відповідь максимально коротко (тільки те, що треба вписати в поле):
+{{"text_answer": "правильна відповідь"}}
+"""
+        else: # Якщо це single choice або будь-який інший тип
             prompt = f"""
 Питання тесту з однією правильною відповіддю.
-Питання: {q['question']}
+Питання: {q.get('question')}
 
 Варіанти відповідей:
-{json.dumps(q['answers'], ensure_ascii=False, indent=2)}
+{json.dumps(q.get('answers', []), ensure_ascii=False, indent=2)}
 
 Поверни ТІЛЬКИ JSON без жодного тексту, пояснень чи markdown:
 {{"correct_index": 0}}
 """
 
-        response = client.models.generate_content(
-            model="gemini-3.1-flash-lite",
-            contents=prompt
-        )
-
         try:
+            response = client.models.generate_content(
+                model="gemini-3.1-flash-lite",
+                contents=prompt
+            )
+
             text = response.text.strip().replace('```json', '').replace('```', '')
             result = json.loads(text)
-            result['type'] = q['type']
+            result['type'] = q.get('type')
             results.append(result)
-        except:
-            results.append({'error': 'Не вдалось розпарсити відповідь', 'raw': response.text, 'type': q['type']})
+        except Exception as e:
+            # Тепер, якщо щось піде не так, сервер не впаде з помилкою 500,
+            # а просто поверне помилку для конкретного питання
+            error_text = getattr(response, 'text', str(e)) if 'response' in locals() else str(e)
+            results.append({'error': 'Не вдалось розпарсити відповідь', 'raw': error_text, 'type': q.get('type')})
 
     return jsonify({'results': results})
 
