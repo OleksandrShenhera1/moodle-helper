@@ -5,7 +5,7 @@ from google import genai
 import os
 
 app = Flask(__name__)
-CORS(app, resources={r"/*": {"origins": "*"}}, supports_credentials=True)
+CORS(app, resources={r"/*": {"origins": "*"}})
 
 client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY_EXAM"))
 
