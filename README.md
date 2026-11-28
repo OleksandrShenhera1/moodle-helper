@@ -86,7 +86,7 @@ The project consists of two main components:
 Clone the repository:
 
 ```bash
-git clone <https://github.com/OleksandrShenhera1/moodle-helper.git>
+git clone https://github.com/OleksandrShenhera1/moodle-helper.git
 cd moodle-helper
 ```
 
@@ -320,7 +320,7 @@ For remote deployments, also ensure that:
 Клонуйте репозиторій:
 
 ```bash
-git clone <https://github.com/OleksandrShenhera1/moodle-helper.git>
+git clone https://github.com/OleksandrShenhera1/moodle-helper.git
 cd moodle-helper
 ```
 
