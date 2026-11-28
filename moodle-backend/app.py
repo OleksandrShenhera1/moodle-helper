@@ -51,7 +51,7 @@ Options (варіанти слів для вибору):
 Поверни ТІЛЬКИ JSON без жодного тексту, пояснень чи markdown. В поле text_answer запиши правильну відповідь максимально коротко (тільки те, що треба вписати в поле):
 {{"text_answer": "правильна відповідь"}}
 """
-        else: # Якщо це single choice або будь-який інший тип
+        else:
             prompt = f"""
 Питання тесту з однією правильною відповіддю.
 Питання: {q.get('question')}
@@ -74,8 +74,6 @@ Options (варіанти слів для вибору):
             result['type'] = q.get('type')
             results.append(result)
         except Exception as e:
-            # Тепер, якщо щось піде не так, сервер не впаде з помилкою 500,
-            # а просто поверне помилку для конкретного питання
             error_text = getattr(response, 'text', str(e)) if 'response' in locals() else str(e)
             results.append({'error': 'Не вдалось розпарсити відповідь', 'raw': error_text, 'type': q.get('type')})
 
