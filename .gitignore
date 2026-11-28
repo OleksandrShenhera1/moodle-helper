@@ -23,7 +23,6 @@ Thumbs.db
 
 # Build files
 build/
-dist/
 
 # Testing
 .pytest_cache/
