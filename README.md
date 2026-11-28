@@ -6,7 +6,7 @@
 
 A browser extension and backend for LNU Moodle that helps you find answers to quiz questions directly on the page.
 
-**Showcase**
+## Demo
 
 ![LNU Moodle Helper Demo](https://github.com/user-attachments/assets/94c0c469-3749-48f2-9ae5-5b33105b8a73)
 
@@ -86,7 +86,7 @@ The project consists of two main components:
 Clone the repository:
 
 ```bash
-git clone <YOUR_REPOSITORY_URL>
+git clone <https://github.com/OleksandrShenhera1/moodle-helper.git>
 cd moodle-helper
 ```
 
@@ -320,7 +320,7 @@ For remote deployments, also ensure that:
 Клонуйте репозиторій:
 
 ```bash
-git clone <YOUR_REPOSITORY_URL>
+git clone <https://github.com/OleksandrShenhera1/moodle-helper.git>
 cd moodle-helper
 ```
 
