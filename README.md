@@ -32,6 +32,7 @@ A browser extension and backend for LNU Moodle that helps you find answers to qu
   - [Extension with Remote Backend](#extension-with-remote-backend)
   - [Backend Installation](#backend-installation)
     - [Local Setup](#local-backend-setup)
+    - [Gemini API Key Configuration](#gemini-api-key-configuration)
     - [Hosting Setup](#backend-hosting-setup)
 - [Backend Versions](#backend-versions)
 - [Configuration](#configuration)
@@ -47,9 +48,6 @@ Its main purpose is simple: complete a quiz, receive suggested answers, and make
 The extension automatically reads the Moodle page, processes quiz questions, communicates with the backend, and displays the received answers directly below each question.
 
 No manual copying, additional actions, or complicated configuration is required for the default local setup.
-
-<!-- Add your SVG/GIF demonstration here -->
-<!-- ![LNU Moodle Helper Demo](assets/demo.gif) -->
 
 ## Features
 
@@ -181,10 +179,16 @@ Windows CMD:
 .venv\Scripts\activate.bat
 ```
 
-Linux / macOS:
+Linux / macOS (Bash / Zsh):
 
 ```bash
 source .venv/bin/activate
+```
+
+Linux (Fish):
+
+```fish
+source .venv/bin/activate.fish
 ```
 
 **4. Install dependencies:**
@@ -193,7 +197,11 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-**5. Start the backend:**
+**5. Configure your Gemini API key:**
+
+Follow the instructions in [Gemini API Key Configuration](#gemini-api-key-configuration).
+
+**6. Start the backend:**
 
 Recommended:
 
@@ -209,14 +217,111 @@ python apptest.py
 
 Your local backend is now running.
 
-### Backend Hosting Setup
+#### Gemini API Key Configuration
+
+Before running the backend, you need to provide your own **Gemini API key**.
+
+**1. Get your API key**
+
+1. Open [Google AI Studio](https://aistudio.google.com/apikey).
+2. Sign in with your Google account.
+3. Create an API key.
+4. Copy the generated key.
+
+**2. Set the environment variable**
+
+The backend reads your API key from the `GEMINI_API_KEY_EXAM` environment variable:
+
+```python
+client = genai.Client(
+    api_key=os.environ.get("GEMINI_API_KEY_EXAM")
+)
+```
+
+Choose your operating system and follow the instructions.
+
+**Windows (PowerShell):**
+
+```powershell
+[Environment]::SetEnvironmentVariable(
+    "GEMINI_API_KEY_EXAM",
+    "your_gemini_api_key_here",
+    "User"
+)
+```
+
+Restart your terminal or IDE after setting the variable.
+
+**Linux (Bash / Zsh):**
+
+Add the following line to your `~/.bashrc` or `~/.zshrc`:
+
+```bash
+export GEMINI_API_KEY_EXAM="your_gemini_api_key_here"
+```
+
+Reload the configuration:
+
+```bash
+source ~/.bashrc
+```
+
+For Zsh, use `source ~/.zshrc` instead.
+
+**Linux (Fish):**
+
+```fish
+set -Ux GEMINI_API_KEY_EXAM "your_gemini_api_key_here"
+```
+
+The `-Ux` flags make the variable available to future Fish sessions.
+
+**3. Verify the configuration**
+
+You can check whether the environment variable is available.
+
+Windows (PowerShell):
+
+```powershell
+echo $env:GEMINI_API_KEY_EXAM
+```
+
+Linux (Bash / Zsh):
+
+```bash
+echo $GEMINI_API_KEY_EXAM
+```
+
+Linux (Fish):
+
+```fish
+echo $GEMINI_API_KEY_EXAM
+```
+
+If your key is displayed, the environment variable is configured.
+
+**4. Alternative: Specify the API key directly in the code**
+
+If you prefer, you can also insert your API key directly into the Gemini client initialization:
+
+```python
+client = genai.Client(
+    api_key="your_gemini_api_key_here"
+)
+```
+
+**Use this method at your own risk.** It is simpler, but your API key will be stored directly in the source code.
+
+> **Security warning:** Never commit a file containing your real API key to a public GitHub repository or share it with other people. Anyone who gets access to your key may use your Gemini API quota.
+
+#### Backend Hosting Setup
 
 You can also host the backend on your own server.
 
 1. Choose a hosting provider.
 2. Clone the repository or upload the backend files to your server.
 3. Follow the same Python environment and dependency installation steps described in [Local Backend Setup](#local-backend-setup).
-4. Configure the required environment variables and Gemini API credentials.
+4. Add `GEMINI_API_KEY_EXAM` to your hosting provider's environment variables or secrets settings. Use the same Gemini API key configuration described above.
 5. Start the backend using `app.py` or `apptest.py`.
 6. Make sure the server is accessible through your chosen URL.
 7. Update the `fetch()` URL in `moodle-extension/content.js` as described in [Extension with Remote Backend](#extension-with-remote-backend).
@@ -246,6 +351,7 @@ For remote deployments, also ensure that:
 - Your backend is publicly accessible.
 - The correct backend URL is configured in `content.js`.
 - CORS allows requests from your extension.
+- Your Gemini API key is configured as an environment variable on the server.
 - Your API credentials are kept private and are never committed to the repository.
 
 ---
@@ -266,6 +372,7 @@ For remote deployments, also ensure that:
   - [Розширення з віддаленим Backend](#розширення-з-віддаленим-backend)
   - [Встановлення Backend](#встановлення-backend)
     - [Локальний запуск](#локальний-запуск-backend)
+    - [Налаштування Gemini API Key](#налаштування-gemini-api-key)
     - [Запуск на хостингу](#запуск-backend-на-хостингу)
 - [Версії Backend](#версії-backend)
 - [Налаштування](#налаштування)
@@ -281,9 +388,6 @@ For remote deployments, also ensure that:
 Розширення автоматично зчитує сторінку Moodle, обробляє питання, взаємодіє з Backend та відображає отримані відповіді безпосередньо під кожним питанням.
 
 Для стандартного локального налаштування не потрібно вручну копіювати питання чи виконувати додаткові дії.
-
-<!-- Тут можна додати SVG/GIF демонстрацію -->
-<!-- ![Демонстрація LNU Moodle Helper](assets/demo.gif) -->
 
 ## Можливості
 
@@ -415,10 +519,16 @@ Windows CMD:
 .venv\Scripts\activate.bat
 ```
 
-Linux / macOS:
+Linux / macOS (Bash / Zsh):
 
 ```bash
 source .venv/bin/activate
+```
+
+Linux (Fish):
+
+```fish
+source .venv/bin/activate.fish
 ```
 
 **4. Встановіть залежності:**
@@ -427,7 +537,11 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-**5. Запустіть Backend:**
+**5. Налаштуйте Gemini API Key:**
+
+Виконайте інструкції з розділу [Налаштування Gemini API Key](#налаштування-gemini-api-key).
+
+**6. Запустіть Backend:**
 
 Рекомендований варіант:
 
@@ -443,14 +557,111 @@ python apptest.py
 
 Готово! Локальний Backend запущено.
 
-### Запуск Backend на хостингу
+#### Налаштування Gemini API Key
+
+Перед запуском Backend потрібно налаштувати власний **Gemini API key**.
+
+**1. Отримання API-ключа**
+
+1. Перейдіть на [Google AI Studio](https://aistudio.google.com/apikey).
+2. Увійдіть у свій Google-акаунт.
+3. Створіть API key.
+4. Скопіюйте згенерований ключ.
+
+**2. Додавання змінної середовища**
+
+Backend отримує API-ключ зі змінної середовища `GEMINI_API_KEY_EXAM`:
+
+```python
+client = genai.Client(
+    api_key=os.environ.get("GEMINI_API_KEY_EXAM")
+)
+```
+
+Виберіть свою операційну систему та виконайте відповідні інструкції.
+
+**Windows (PowerShell):**
+
+```powershell
+[Environment]::SetEnvironmentVariable(
+    "GEMINI_API_KEY_EXAM",
+    "your_gemini_api_key_here",
+    "User"
+)
+```
+
+Після додавання змінної перезапустіть термінал або IDE.
+
+**Linux (Bash / Zsh):**
+
+Додайте наступний рядок у файл `~/.bashrc` або `~/.zshrc`:
+
+```bash
+export GEMINI_API_KEY_EXAM="your_gemini_api_key_here"
+```
+
+Перезавантажте конфігурацію:
+
+```bash
+source ~/.bashrc
+```
+
+Для Zsh використовуйте `source ~/.zshrc`.
+
+**Linux (Fish):**
+
+```fish
+set -Ux GEMINI_API_KEY_EXAM "your_gemini_api_key_here"
+```
+
+Прапорці `-Ux` дозволяють зберегти змінну та використовувати її в наступних сесіях Fish.
+
+**3. Перевірка налаштування**
+
+Переконайтеся, що змінна середовища доступна.
+
+Windows (PowerShell):
+
+```powershell
+echo $env:GEMINI_API_KEY_EXAM
+```
+
+Linux (Bash / Zsh):
+
+```bash
+echo $GEMINI_API_KEY_EXAM
+```
+
+Linux (Fish):
+
+```fish
+echo $GEMINI_API_KEY_EXAM
+```
+
+Якщо ключ відображається, змінну середовища налаштовано.
+
+**4. Альтернативний спосіб: вказати API-ключ безпосередньо в коді**
+
+За бажанням можна вставити API-ключ прямо під час створення Gemini Client:
+
+```python
+client = genai.Client(
+    api_key="your_gemini_api_key_here"
+)
+```
+
+**Використовуйте цей спосіб на власний ризик.** Він простіший, але API-ключ зберігатиметься безпосередньо у вихідному коді.
+
+> **Попередження щодо безпеки:** ніколи не публікуйте файл із реальним API-ключем у відкритому GitHub-репозиторії та не передавайте його іншим людям. Будь-хто, хто отримає доступ до ключа, зможе використовувати вашу квоту Gemini API.
+
+#### Запуск Backend на хостингу
 
 Також ви можете розмістити Backend на власному сервері.
 
 1. Виберіть хостинг-провайдера.
 2. Клонуйте репозиторій або завантажте файли Backend на сервер.
 3. Повторіть кроки зі створення Python-середовища та встановлення залежностей, описані в розділі [Локальний запуск Backend](#локальний-запуск-backend).
-4. Налаштуйте необхідні змінні середовища та Gemini API credentials.
+4. Додайте `GEMINI_API_KEY_EXAM` у налаштування змінних середовища або Secrets вашого хостинг-провайдера. Використовуйте той самий ключ Gemini, який описаний вище.
 5. Запустіть Backend за допомогою `app.py` або `apptest.py`.
 6. Переконайтеся, що сервер доступний за вибраною вами адресою.
 7. Змініть URL у `fetch()` у файлі `moodle-extension/content.js`, як описано в розділі [Розширення з віддаленим Backend](#розширення-з-віддаленим-backend).
@@ -473,21 +684,20 @@ python apptest.py
 
 ## Налаштування
 
-Перед запуском Backend переконайтеся, що ваші Gemini API credentials налаштовані правильно.
+Перед запуском Backend переконайтеся, що ваш Gemini API key налаштований правильно.
 
 Для віддаленого розгортання також перевірте:
 
 - Backend доступний через мережу.
 - У `content.js` вказана правильна адреса Backend.
 - CORS дозволяє запити від вашого розширення.
-- API credentials залишаються приватними та не потрапляють у Git-репозиторій.
+- Gemini API key налаштований як змінна середовища на сервері.
+- API-ключ залишається приватним і не потрапляє до Git-репозиторію.
 
 ---
 
 <div align="center">
 
 **LNU Moodle Helper**
-
-Made with ❤️ in Ukraine 🇺🇦
 
 </div>
