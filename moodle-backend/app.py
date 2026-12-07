@@ -13,7 +13,7 @@ client = genai.Client(
 )
 
 PRIMARY_MODEL = "gemini-3.1-flash-lite"
-FALLBACK_MODEL = "gemini-2.5-flash"
+FALLBACK_MODEL = "gemini-3.5-flash-lite"
 
 
 def get_available_model():
